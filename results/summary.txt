@@ -1,0 +1,82 @@
+=== ENVIRONMENT (Table: hardware and software) ===
+platform: macOS-27.0.1-arm64-arm-64bit
+python: 3.9.6
+processor: arm
+cpu_count: 8
+hashlib_openssl: True
+ram_gb: unknown (fill in by hand)
+disk_type: unknown (fill in by hand: SSD / HDD / NVMe)
+
+=== CONFIG ===
+sizes (MiB): [1, 10, 100, 500, 1000] | runs: 10 | seed: 42 | quick mode: False
+chosen chunk size: 64 KiB (picked on a separate 256 MiB tuning file)
+tamper cases: 900 | control cases: 360
+
+=== CORRECTNESS ===
+known-answer tests passed: 2/2
+matches hashlib one-shot: 60/60 | matches sha256sum: 60/60 | large files vs sha256sum: 5/5
+
+=== DETECTION (tamper tests vs controls) ===
+method                TP    FN    FP    TN  recall%    FPR%   prec%     F1    acc%  miss95UB%
+size+timestamp       360   540   180   180    40.00   50.00   66.67  0.500   42.86     62.714
+MD5                  900     0     0   360   100.00    0.00  100.00  1.000  100.00      0.332
+SHA-1                900     0     0   360   100.00    0.00  100.00  1.000  100.00      0.332
+SHA-256              900     0     0   360   100.00    0.00  100.00  1.000  100.00      0.332
+
+Detection rate (%) by operation (controls show the flag rate: lower is better):
+method              char_edit   bit_flip       swap   truncate     append  unchanged    touched
+size+timestamp            0.0        0.0        0.0      100.0      100.0        0.0      100.0
+MD5                     100.0      100.0      100.0      100.0      100.0        0.0        0.0
+SHA-1                   100.0      100.0      100.0      100.0      100.0        0.0        0.0
+SHA-256                 100.0      100.0      100.0      100.0      100.0        0.0        0.0
+
+Detection rate (%) by file type:
+naive      text=40.0  binary=40.0  structured=40.0
+sha256     text=100.0  binary=100.0  structured=100.0
+
+Structural changes correctly classified (of 30 trials each): delete=30, add=30, rename=30
+Edge cases: empty file hashed correctly: True; unreadable file reported as error: True
+
+=== AVALANCHE === mean fraction of flipped digest bits: md5=49.83%, sha1=49.76%, sha256=49.87% | SHA-256 SD = 3.02% (ideal 50%)
+
+=== TIMING at 1000 MiB (10 runs; warm cache) ===
+MD5       time 1.324 +/- 0.003 s | throughput 755 +/- 2 MiB/s | 95% CI [754, 757]
+SHA-1     time 1.126 +/- 0.002 s | throughput 888 +/- 2 MiB/s | 95% CI [887, 889]
+SHA-256   time 0.404 +/- 0.002 s | throughput 2477 +/- 9 MiB/s | 95% CI [2470, 2483]
+SHA3-256  time 1.191 +/- 0.001 s | throughput 840 +/- 1 MiB/s | 95% CI [839, 840]
+sha256sum (incl. process start-up) time 0.519 +/- 0.003 s
+Paired tests on per-run times (SHA-256 vs other):
+  sha256_vs_md5: mean_diff_s=-0.92, cohen_dz=-289.9, t_p=1.113e-23, wilcoxon_p=0.001953
+  sha256_vs_sha1: mean_diff_s=-0.7223, cohen_dz=-961.8, t_p=2.286e-28, wilcoxon_p=0.001953
+SHA-256 time vs size, linear fit: slope 0.405 ms/MiB, intercept 0.05 ms, R^2 = 0.99997
+
+Mean hashing time (s) by size:
+     MiB         MD5       SHA-1     SHA-256    SHA3-256
+       1      0.0013      0.0011      0.0004      0.0012
+      10      0.0130      0.0110      0.0038      0.0117
+     100      0.1321      0.1102      0.0400      0.1185
+     500      0.6613      0.5635      0.2040      0.5954
+    1000      1.3238      1.1261      0.4038      1.1906
+
+=== CHUNK SIZE (tuning file, SHA-256) ===
+      4 KiB: 0.1412 +/- 0.0095 s
+     16 KiB: 0.1123 +/- 0.0003 s
+     64 KiB: 0.1036 +/- 0.0005 s
+    256 KiB: 0.1026 +/- 0.0004 s
+   1024 KiB: 0.1019 +/- 0.0006 s
+   4096 KiB: 0.1121 +/- 0.0029 s
+  16384 KiB: 0.1225 +/- 0.0002 s
+  65536 KiB: 0.1232 +/- 0.0001 s
+
+=== PEAK MEMORY (tracemalloc, MiB) ===
+ file MiB     chunked    whole-file
+        1        0.13          1.01
+       10        0.13         10.00
+      100        0.13        100.00
+      500        0.13        500.00
+
+=== MANY SMALL FILES (verify, SHA-256) ===
+   100 files: 0.002 +/- 0.000 s  (49409 files/s)
+  1000 files: 0.020 +/- 0.001 s  (50524 files/s)
+  5000 files: 0.110 +/- 0.001 s  (45592 files/s)
+ 10000 files: 0.248 +/- 0.026 s  (40251 files/s)
