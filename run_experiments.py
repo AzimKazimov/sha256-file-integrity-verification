@@ -2,13 +2,12 @@
 """
 Experiment harness for the SHA-256 file integrity project (Topic 11).
 
-Run it on YOUR computer so the numbers in the report are really yours:
+Run it on YOUR computer:
     pip install numpy matplotlib scipy
     python run_experiments.py              # full run (sizes up to 1 GB, 10 runs, ~10-20 min)
     python run_experiments.py --quick      # small test run (about 1 minute) to check that it works
 
 Output (folder results/): results.json, summary.txt, env.json and fig1..fig8 (PNG).
-Nothing here is invented: every number comes from measurements made by this script.
 """
 import argparse, gc, hashlib, json, math, os, platform, random, shutil, statistics
 import subprocess, sys, tempfile, time, tracemalloc
